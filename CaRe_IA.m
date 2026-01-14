@@ -2,7 +2,7 @@
 % 14 January 2026
 
 %%% Input table with M rows and N columns(2):
-Data= readtable(['102025_CoCulture_Controls_pmFeRIC_LCKGCaMP_with TTX.csv']);
+Data= readtable(['filename.csv']);
 [M, N]= size(Data);
 Data = table2array(Data);
 %%% To convert table into an array and remove NaN values
@@ -98,7 +98,7 @@ ZscoresN.NotResponsiveCells = ListNotSigCells.';                                
 ZscoresN.ZvaluesNotResponsive = zval(ListNotSigCells).';
 ZscoresR, ZscoresN
 
-filename = "Zscores_1_Cyt_MaxDFF.xlsx";                                         % save output file in excel document
+filename = "Zscores_filename.xlsx";                                         % save output file in excel document
 writetable(ZscoresN,filename,"Sheet",1);                                        % save non-responsive cells and zscores in sheet 1
 writetable(ZscoresR,filename,"Sheet",2);                                        % save responsive cells and zscores in sheet 2 
  
