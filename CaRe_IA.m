@@ -12,7 +12,7 @@ for c= 1:N                                                                      
     DataNoNaN{c}(isnan(DataNoNaN{c}))= '';
 end
 
-%% For each cell, combine the values of the conditions (No RF and RF) >
+%% For each cell, combine the values of the conditions (No RF and RF)
 %%% randomize the values and labels for each
 cells= cell(1, N/2);                                                                % N/2 because each context has 2 conditions
 proportion= zeros(1, N/2);
@@ -73,7 +73,6 @@ for cc= 1:2:N                                                                   
   %   %%% there are 10k measurements in the null distribution >> will need to:
   %   %%% z score and save the z score values for the responsive vs non-responsive cells
   
-    %modified here 
     if ~isnan(MeanDifference)                                
             zscore(MeanDifference);
             mu=mean(MeanDifference);
