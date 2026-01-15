@@ -2,7 +2,7 @@
 % 14 January 2026
 
 %%% Input table with M rows and N columns(2):
-Data= readtable(['filename.csv']);
+Data = readtable(['filename.csv']);
 [M, N]= size(Data);
 Data = table2array(Data);
 %%% To convert table into an array and remove NaN values
@@ -12,8 +12,7 @@ for c= 1:N                                                                      
     DataNoNaN{c}(isnan(DataNoNaN{c}))= '';
 end
 
-%% For each cell, combine the values of the conditions (No RF and RF)
-%%% randomize the values and labels for each
+%% For each cell, combine the values of the conditions (No RF and RF), and randomize the values and labels for each
 cells= cell(1, N/2);                                                                % N/2 because each context has 2 conditions
 proportion= zeros(1, N/2);
 comparison= zeros(1, N/2);
@@ -59,8 +58,7 @@ for cc= 1:2:N                                                                   
     title(sprintf('Null Distribution AUC Cell %i', cellNumber));                        
     % waitforbuttonpress;
     
-    %% Find the p-value (number of measurements at or greater than the
-    %%% observed mean difference / total measurements)
+    %% Find the p-value (number of measurements at or greater than the observed mean difference / total measurements)
     Extreme_values = ge(MeanDifference, Observed_MeanDifference);                          % look at the null distribution - how many measurements more extreme than this
     count = length(find(Extreme_values == 1));                                              % count the number of times that there are values that are more extreme (per cell)
     proportion(cellNumber) = count/10000;                                                   % Find the proportion of the 10k iterations where this is true (p-value)
@@ -70,8 +68,8 @@ for cc= 1:2:N                                                                   
     tf = comparison;                                                                        % Forms list of cells (true/false) for comparison
     
   % %% Will need to standardize the observed difference in the mean of the parameter by the variance in the null distribution (MeanDifference)
-  %   %%% there are 10k measurements in the null distribution >> will need to:
-  %   %%% z score and save the z score values for the responsive vs non-responsive cells
+  %   %%% there are 10k measurements in the null distribution
+  %   %%% z score for the responsive vs non-responsive cells
   
     if ~isnan(MeanDifference)                                
             zscore(MeanDifference);
@@ -83,7 +81,7 @@ for cc= 1:2:N                                                                   
     end
             
 end
-%% Count the number of cells that are less than proportion (& which ones) 
+%% Count the number of cells that are less than proportion (& identify which ones) 
 NumSigCells=sum(tf)                                                                   % Number of significant cells
 TotNumCells=length(tf)                                                                % Total number of cells
 ListSigCells=find(tf == 1)                                                            % Which cells were significant  
