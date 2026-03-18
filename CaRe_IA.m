@@ -1,8 +1,8 @@
 % Tiffany Tran
-% 14 January 2026
+% Updated 18 March 2026
 
 %%% Input table with M rows and N columns(2):
-Data = readtable(['filename.csv']);
+Data= readtable(['DATAFILE_HERE.csv']);                                % input datafile (csv format)
 [M, N]= size(Data);
 Data = table2array(Data);
 %%% To convert table into an array and remove NaN values
@@ -12,7 +12,8 @@ for c= 1:N                                                                      
     DataNoNaN{c}(isnan(DataNoNaN{c}))= '';
 end
 
-%% For each cell, combine the values of the conditions (No RF and RF), and randomize the values and labels for each
+%% For each cell, combine the values of the conditions (No RF and RF) 
+%%% randomize the values and labels for each
 cells= cell(1, N/2);                                                                % N/2 because each context has 2 conditions
 proportion= zeros(1, N/2);
 comparison= zeros(1, N/2);
@@ -52,13 +53,14 @@ for cc= 1:2:N                                                                   
     hold on;
     histogram(MeanDifference);
 
-    Observed_MeanDifference = mean(DataNoNaN{cc+1}) - mean(DataNoNaN{cc});              %find the observed mean difference for each cell
+    Observed_MeanDifference = mean(DataNoNaN{cc+1}) - mean(DataNoNaN{cc});              % find the observed mean difference for each cell
     xline(Observed_MeanDifference, 'r', 'LineWidth', 1.2);
 
     title(sprintf('Null Distribution AUC Cell %i', cellNumber));                        
     % waitforbuttonpress;
     
-    %% Find the p-value (number of measurements at or greater than the observed mean difference / total measurements)
+    %% Find the p-value (number of measurements at or greater than the
+    %%% observed mean difference / total measurements)
     Extreme_values = ge(MeanDifference, Observed_MeanDifference);                          % look at the null distribution - how many measurements more extreme than this
     count = length(find(Extreme_values == 1));                                              % count the number of times that there are values that are more extreme (per cell)
     proportion(cellNumber) = count/10000;                                                   % Find the proportion of the 10k iterations where this is true (p-value)
@@ -68,8 +70,8 @@ for cc= 1:2:N                                                                   
     tf = comparison;                                                                        % Forms list of cells (true/false) for comparison
     
   % %% Will need to standardize the observed difference in the mean of the parameter by the variance in the null distribution (MeanDifference)
-  %   %%% there are 10k measurements in the null distribution
-  %   %%% z score for the responsive vs non-responsive cells
+  %   %%% there are 10k measurements in the null distribution. 
+  %   %%% Now, calculate the z score and save the z score values for the responsive vs non-responsive cells
   
     if ~isnan(MeanDifference)                                
             zscore(MeanDifference);
@@ -81,21 +83,26 @@ for cc= 1:2:N                                                                   
     end
             
 end
-%% Count the number of cells that are less than proportion (& identify which ones) 
+%% Count the number of cells that are less than proportion (& which ones) 
 NumSigCells=sum(tf)                                                                   % Number of significant cells
 TotNumCells=length(tf)                                                                % Total number of cells
-ListSigCells=find(tf == 1)                                                            % Which cells were significant  
-ListNotSigCells=find(tf==0)                                                           % Which cells = not significant 
+ListSigCells=find(tf == 1)                                                            % Which cells were significant, includes cells without detected events  
+ListNotSigCells=find(tf==0)                                                           % Which cells were not significant = not responsive
 
-ZscoresR = table;                                                                 % Zscores for cells
-ZscoresR.ResponsiveCells = ListSigCells.';
-ZscoresR.ZvaluesResponsive = zval(ListSigCells).';
-ZscoresN = table;
-ZscoresN.NotResponsiveCells = ListNotSigCells.';                                  % transpose the data from rows to columns
+Cells_NoDetectedEvents = ListSigCells(isnan(zval(ListSigCells)));                     % Which cells did not have any detected events0
+Cells_Responsive = ListSigCells(~isnan(zval(ListSigCells)));                          % Which cells were significant only. Not including cells without detected events
+
+ZscoresR = table;                                                                 % Zscores for responsive cells 
+ZscoresR.ResponsiveCells = Cells_Responsive.';                                      % transpose the data from rows to columns
+ZscoresR.ZvaluesResponsive = zval(Cells_Responsive).';
+ZscoresN = table;                                                                 % Zscores for not responsive cells
+ZscoresN.NotResponsiveCells = ListNotSigCells.';                                    % transpose the data from rows to columns
 ZscoresN.ZvaluesNotResponsive = zval(ListNotSigCells).';
 ZscoresR, ZscoresN
 
-filename = "Zscores_filename.xlsx";                                         % save output file in excel document
-writetable(ZscoresN,filename,"Sheet",1);                                        % save non-responsive cells and zscores in sheet 1
-writetable(ZscoresR,filename,"Sheet",2);                                        % save responsive cells and zscores in sheet 2 
- 
+List_NoEvents = table(Cells_NoDetectedEvents(:),'VariableNames', {'CellIndex'});          % Format so consistent with other conditions
+
+filename = "PermutationTest_Output.xlsx"                                         % Save output file as an excel document
+writetable(ZscoresN,filename,"Sheet","NonResponsive");                                     % save non-responsive cells and zscores in sheet 1
+writetable(ZscoresR,filename,"Sheet","Responsive");                                        % save responsive cells and zscores in sheet 2 
+writetable(List_NoEvents, filename, "Sheet", "No Events");                                           % save cells without detected events in sheet 3 
